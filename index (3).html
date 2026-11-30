@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTY City Guide — My Curated Spots</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6ede4; --surface: #fffaf5; --surface-alt: #f3e2d5;
+      --primary: #6e1e2a; --secondary: #4a2c20; --accent: #e09f3e;
+      --text: #2b1815; --text-muted: #6e524b; --border: #dec7b7;
+      --card-shadow: 0 10px 25px rgba(110, 30, 42, 0.1);
+    }
+    body[data-theme="cafeterias"] {
+      --bg: #f5ebe0; --surface: #fffcf7; --surface-alt: #eddcd2;
+      --primary: #6b1d2f; --secondary: #4a2c2a; --accent: #e9b44c;
+      --text: #2c1618; --text-muted: #6d4c4d; --border: #d5bdaf;
+      --card-shadow: 0 10px 28px rgba(107, 29, 47, 0.12);
+    }
+    body[data-theme="restaurantes"] {
+      --bg: #0e1726; --surface: #162238; --surface-alt: #1e2d4a;
+      --primary: #8a1c33; --secondary: #c9a25e; --accent: #d4af37;
+      --text: #f4efe6; --text-muted: #b0bdd1; --border: #2c3e5e;
+      --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    body[data-theme="taquerias"] {
+      --bg: #fff3d1; --surface: #ffffff; --surface-alt: #ffe0ec;
+      --primary: #e60067; --secondary: #00a896; --accent: #ff9f1c;
+      --text: #1f1135; --text-muted: #594175; --border: #ff70a6;
+      --card-shadow: 6px 6px 0px #00a896;
+    }
+    body[data-theme="bares"] {
+      --bg: #171024; --surface: #221836; --surface-alt: #2e2047;
+      --primary: #b5386d; --secondary: #f28f3b; --accent: #f28f3b;
+      --text: #f5effc; --text-muted: #bbaad4; --border: #3e2c5e;
+      --card-shadow: 0 10px 28px rgba(181, 56, 109, 0.25);
+    }
+    body[data-theme="antros"] {
+      --bg: #08080a; --surface: #121216; --surface-alt: #1d1d24;
+      --primary: #d90429; --secondary: #e2e8f0; --accent: #f8fafc;
+      --text: #ffffff; --text-muted: #a1a1aa; --border: #3f3f46;
+      --card-shadow: 0 0 25px rgba(217, 4, 41, 0.25), 0 0 10px rgba(255, 255, 255, 0.08);
+    }
+    body[data-theme="hikes"] {
+      --bg: #e7f4ea; --surface: #f9fdf9; --surface-alt: #d2ebd8;
+      --primary: #2d6a4f; --secondary: #1d70b8; --accent: #f4a261;
+      --text: #163024; --text-muted: #456958; --border: #a3cbb2;
+      --card-shadow: 0 10px 25px rgba(45, 106, 79, 0.12);
+    }
+    body[data-theme="visit"] {
+      --bg: #f4f4f6; --surface: #ffffff; --surface-alt: #e8e8ed;
+      --primary: #18181b; --secondary: #52525b; --accent: #e11d48;
+      --text: #18181b; --text-muted: #52525b; --border: #d4d4d8;
+      --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+    body {
+      margin: 0; font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg); color: var(--text);
+      min-height: 100vh; position: relative; overflow-x: hidden;
+    }
+
+    .stickers-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden; opacity: 0.22; font-size: 2.2rem; user-select: none;
+    }
+    .sticker { position: absolute; animation: float 7s ease-in-out infinite; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(-14px) rotate(8deg); }
+    }
+
+    header {
+      position: relative; z-index: 2; padding: 1.5rem 2.5rem 1rem;
+      border-bottom: 1.5px solid var(--border); background: var(--surface);
+    }
+    .top-bar {
+      max-width: 1360px; margin: 0 auto; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    .brand h1 {
+      font-family: 'Cormorant Garamond', serif; font-size: 2.3rem; margin: 0;
+      color: var(--primary); display: flex; align-items: center; gap: 0.5rem;
+    }
+    body[data-theme="restaurantes"] .brand h1,
+    body[data-theme="antros"] .brand h1,
+    body[data-theme="bares"] .brand h1 { color: var(--accent); }
+    .brand p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; }
+
+    .header-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    .btn {
+      border: 1.5px solid var(--primary); background: var(--primary); color: #fff;
+      padding: 0.6rem 1.1rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn:hover { transform: translateY(-2px); opacity: 0.92; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--primary); }
+
+    .nav-tabs {
+      max-width: 1360px; margin: 1.2rem auto 0; display: flex;
+      gap: 0.6rem; overflow-x: auto; padding-bottom: 0.4rem;
+    }
+    .tab-btn {
+      background: var(--surface-alt); color: var(--text); border: 1.5px solid transparent;
+      padding: 0.65rem 1.2rem; border-radius: 999px; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 0.45rem;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
+
+    .main-container {
+      position: relative; z-index: 2; max-width: 1360px; margin: 2rem auto;
+      padding: 0 2rem; display: flex; gap: 2rem; align-items: flex-start;
+    }
+
+    .sidebar {
+      width: 280px; flex-shrink: 0; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 18px; padding: 1.4rem;
+      box-shadow: var(--card-shadow);
+    }
+    .sidebar-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin: 0; }
+    .clear-btn { background: none; border: none; color: var(--accent); font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .search-box {
+      width: 100%; padding: 0.6rem 0.9rem; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.88rem; margin-bottom: 1.2rem;
+    }
+    .filter-group { margin-bottom: 1.3rem; padding-bottom: 1rem; border-bottom: 1px dashed var(--border); }
+    .filter-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .filter-group h3 { margin: 0 0 0.65rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+    .filter-option { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.45rem; font-size: 0.9rem; cursor: pointer; }
+    .filter-option input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
+
+    .content-area { flex: 1; }
+    .vibe-banner {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 1rem 1.4rem; margin-bottom: 1.5rem; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .vibe-banner h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; margin: 0; }
+    .vibe-icons { font-size: 1.35rem; letter-spacing: 4px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.6rem; }
+
+    .card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px;
+      overflow: hidden; box-shadow: var(--card-shadow); display: flex;
+      flex-direction: column; position: relative; transition: transform 0.25s ease;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card-img-wrap { position: relative; height: 195px; background: var(--surface-alt); }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .card-stars {
+      position: absolute; top: 12px; right: 12px; background: rgba(15, 15, 20, 0.8);
+      color: #ffd166; padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .delete-card-btn {
+      position: absolute; top: 12px; left: 12px; background: rgba(180, 20, 40, 0.85);
+      color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%;
+      cursor: pointer; font-size: 0.8rem; opacity: 0; transition: opacity 0.2s;
+    }
+    .card:hover .delete-card-btn { opacity: 1; }
+
+    .card-body { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; }
+    .card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; margin: 0 0 0.6rem; line-height: 1.15; }
+
+    .bullets {
+      list-style: none; padding: 0.65rem 0.85rem; margin: 0 0 0.9rem;
+      background: var(--surface-alt); border-radius: 12px; font-size: 0.83rem;
+      display: flex; flex-direction: column; gap: 0.3rem;
+    }
+    .bullets li strong { color: var(--primary); }
+    body[data-theme="restaurantes"] .bullets li strong,
+    body[data-theme="antros"] .bullets li strong,
+    body[data-theme="bares"] .bullets li strong { color: var(--accent); }
+
+    .review-text { font-size: 0.9rem; line-height: 1.45; color: var(--text-muted); margin: 0 0 1.2rem; flex: 1; font-style: italic; }
+
+    .card-links { display: flex; gap: 0.6rem; margin-top: auto; }
+    .link-btn {
+      flex: 1; text-align: center; text-decoration: none; padding: 0.55rem 0.6rem;
+      border-radius: 10px; font-size: 0.82rem; font-weight: 700; border: 1.5px solid var(--primary);
+    }
+    .link-maps { background: var(--primary); color: #fff; }
+    .link-ig { background: transparent; color: var(--text); border-color: var(--border); }
+    .link-ig:hover { border-color: var(--primary); }
+
